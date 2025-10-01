@@ -1,112 +1,277 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState, useMemo } from 'react';
+import { Image, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
 
-export default function TabTwoScreen() {
+type AppItem = {
+  key: string;
+  title: string;
+  description: string;
+  icon: any;
+};
+
+function Section({ title, items }: { title: string; items: AppItem[] }) {
+  if (items.length === 0) return null;
+  
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
+    <View style={styles.sectionContainer}>
+      <ThemedText style={styles.sectionHeader} type="defaultSemiBold">
+        {title}
+      </ThemedText>
+      <View style={styles.card}>
+        {items.map((it, idx) => (
+          <View
+            key={it.key}
+            style={[
+              styles.itemRow,
+              idx < items.length - 1 ? styles.itemDivider : undefined,
+            ]}
+          >
+            <View style={styles.itemIconWrap}>
+              <Image source={it.icon} style={styles.itemIcon} />
+            </View>
+            <View style={styles.itemTextContainer}>
+              <ThemedText type="defaultSemiBold" style={styles.itemTitle}>
+                {it.title}
+              </ThemedText>
+              {it.description ? (
+                <ThemedText style={styles.itemDesc}>{it.description}</ThemedText>
+              ) : null}
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+export default function AllAppsScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const work: AppItem[] = [
+    {
+      key: 'approve',
+      title: 'Approve Now',
+      description:
+        'Notify managers of pending requests and allow managers to approve/reject requests from internal tools',
+      icon: require('@/assets/images/approve.png'),
+    },
+    {
+      key: 'reward',
+      title: 'Reward',
+      description: 'Send colleagues a thank you note or reward Gold for exceptional contribution',
+      icon: require('@/assets/images/reward.png'),
+    },
+    {
+      key: 'discipline',
+      title: 'Discipline',
+      description:
+        'Send a discipline warning to subordinates for violation of codes of conduct',
+      icon: require('@/assets/images/discipline.png'),
+    },
+    {
+      key: 'learning',
+      title: 'Learning',
+      description:
+        'View and manage mandatory, registered and suggested learning; check-in and feedback',
+      icon: require('@/assets/images/learning.png'),
+    },
+    {
+      key: 'myTasks',
+      title: 'My Tasks',
+      description: '',
+      icon: require('@/assets/images/myTask.png'),
+    },
+  ];
+
+  const utilities: AppItem[] = [
+    { key: 'fptCare', title: 'FPT Care', description: 'FPT Care', icon: require('@/assets/images/fptCare.png') },
+    { key: 'events', title: 'Events', description: 'Register, check-in, check-out, feedback to programs', icon: require('@/assets/images/event.png') },
+    { key: 'survey', title: 'Survey', description: 'Company-wide or department-wide surveys', icon: require('@/assets/images/survey.png') },
+    { key: 'dating', title: 'FPT Dating', description: 'Dating feature.', icon: require('@/assets/images/fptDating.png') },
+    { key: 'payslip', title: 'Payslip', description: 'Payslip', icon: require('@/assets/images/payslip.png') },
+    { key: 'birthday', title: 'Birthday', description: 'Send and receive birthday wishes on myFPT', icon: require('@/assets/images/birthday.png') },
+  ];
+
+  const news: AppItem[] = [
+    { key: 'news', title: 'News', description: 'Latest news and notable events around the company', icon: require('@/assets/images/news.png') },
+    { key: 'starAve', title: 'Star Ave', description: 'Recognise notable achievements within FPT', icon: require('@/assets/images/starAve.png') },
+  ];
+
+  const wiki: AppItem[] = [
+    { key: 'employeeInfo', title: 'Employee Info', description: 'Basic, non-confidential employee information', icon: require('@/assets/images/employeeInfo.png') },
+  ];
+
+  const game: AppItem[] = [
+    { key: 'game', title: 'Game', description: 'Community-engaging games with Gold as rewards', icon: require('@/assets/images/game.png') },
+  ];
+
+  // Filter function for search
+  const filterItems = (items: AppItem[], query: string) => {
+    if (!query.trim()) return items;
+    const lowerQuery = query.toLowerCase();
+    return items.filter(
+      (item) =>
+        item.title.toLowerCase().includes(lowerQuery) ||
+        item.description.toLowerCase().includes(lowerQuery)
+    );
+  };
+
+  // Memoized filtered results
+  const filteredWork = useMemo(() => filterItems(work, searchQuery), [searchQuery]);
+  const filteredUtilities = useMemo(() => filterItems(utilities, searchQuery), [searchQuery]);
+  const filteredNews = useMemo(() => filterItems(news, searchQuery), [searchQuery]);
+  const filteredWiki = useMemo(() => filterItems(wiki, searchQuery), [searchQuery]);
+  const filteredGame = useMemo(() => filterItems(game, searchQuery), [searchQuery]);
+
+  // Check if no results found
+  const hasResults =
+    filteredWork.length > 0 ||
+    filteredUtilities.length > 0 ||
+    filteredNews.length > 0 ||
+    filteredWiki.length > 0 ||
+    filteredGame.length > 0;
+
+  return (
+    <ThemedView style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        <View style={styles.topBar}>
+          <View style={styles.searchWrap}>
+            <IconSymbol name="magnifyingglass" size={16} color="#9AA0A6" />
+            <TextInput
+              placeholder="Type feature's name"
+              style={styles.searchInput}
+              placeholderTextColor="#9AA0A6"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
+          </View>
+          <View style={styles.toggleGrid}>
+            <IconSymbol name="square.grid.2x2" size={18} color="#6B7280" />
+          </View>
+        </View>
+        <ThemedText type="title" style={styles.title}>
+          All Apps
         </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
+
+        {!hasResults && searchQuery.trim() !== '' ? (
+          <View style={styles.noResultsContainer}>
+            <ThemedText style={styles.noResultsText}>
+              No apps found for "{searchQuery}"
             </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+          </View>
+        ) : (
+          <>
+            <Section title="WORK" items={filteredWork} />
+            <Section title="UTILITIES" items={filteredUtilities} />
+            <Section title="NEWS" items={filteredNews} />
+            <Section title="WIKI" items={filteredWiki} />
+            <Section title="GAME" items={filteredGame} />
+          </>
+        )}
+        <View style={{ height: 24 }} />
+      </ScrollView>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    padding: 16,
   },
-  titleContainer: {
+  topBar: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  searchWrap: {
+    flex: 1,
+    height: 36,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    backgroundColor: '#F0F1F3',
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    paddingVertical: 0,
+    color: '#1F2937',
+  },
+  toggleGrid: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: '#F0F1F3',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: {
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  sectionContainer: {
+    marginTop: 12,
+  },
+  sectionHeader: {
+    fontSize: 12,
+    color: '#6B7280',
+    marginBottom: 8,
+  },
+  card: {
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#E5E7EB',
+    overflow: 'hidden',
+  },
+  itemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    backgroundColor: '#FFFFFF',
+  },
+  itemDivider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#E5E7EB',
+  },
+  itemIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  itemIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    resizeMode: 'contain',
+  },
+  itemTextContainer: {
+    flex: 1,
+  },
+  itemTitle: {
+    marginBottom: 2,
+  },
+  itemDesc: {
+    color: '#6B7280',
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  noResultsContainer: {
+    paddingVertical: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  noResultsText: {
+    fontSize: 16,
+    color: '#6B7280',
+    textAlign: 'center',
   },
 });

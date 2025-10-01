@@ -1,7 +1,7 @@
 // Fallback for using MaterialIcons on Android and web.
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { SymbolWeight, SymbolViewProps } from 'expo-symbols';
+import { SymbolViewProps, SymbolWeight } from 'expo-symbols';
 import { ComponentProps } from 'react';
 import { OpaqueColorValue, type StyleProp, type TextStyle } from 'react-native';
 
@@ -18,6 +18,21 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  // All Apps + UI
+  'square.grid.2x2.fill': 'grid-view',
+  'square.grid.2x2': 'grid-on',
+  magnifyingglass: 'search',
+  circle: 'circle',
+  'gamecontroller.fill': 'sports-esports',
+  'person.crop.circle': 'person',
+  // Profile screen icons
+  camera: 'photo-camera',
+  person: 'person-outline',
+  gear: 'settings',
+  lifepreserver: 'support',
+  'questionmark.circle': 'help-outline',
+  'wrench.and.screwdriver': 'supervised-user-circle',
+  power: 'exit-to-app',
 } as IconMapping;
 
 /**
